@@ -1,42 +1,66 @@
 # MyContacts
 
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![JavaFX](https://img.shields.io/badge/JavaFX-007396?style=for-the-badge&logo=java&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JUnit](https://img.shields.io/badge/JUnit_4-25A162?style=for-the-badge&logo=junit5&logoColor=white)
 
 ## 📌 Contexto Institucional e Acadêmico
-Este projeto foi desenvolvido como parte das atividades práticas de consolidação técnica da **Trilha de Desenvolvimento Java** dentro do programa **Capacita IREDE**. 
+Este projeto foi desenvolvido como parte das atividades práticas de consolidação técnica da **Trilha de Desenvolvimento Java** dentro do programa **Capacita IREDE**.
 
 O **Capacita IREDE** é um programa de Capacitação e Residência Tecnológica financiado e promovido pelo **Ministério da Ciência, Tecnologia e Inovação (MCTI)** do Governo Federal, executado e coordenado pelo **IREDE** — instituição de referência em transformação digital e pesquisa no Nordeste. O programa visa impulsionar a carreira de jovens talentos no estado do Ceará, alinhando fundamentos teóricos sólidos com as exigências mais modernas do mercado digital.
 
 ---
 
 ## 💻 Sobre o Projeto: MyContacts
-O **MyContacts** é uma aplicação desktop baseada em console projetada para o gerenciamento dinâmico de uma agenda de contatos em memória. O objetivo do sistema é aplicar de forma rigorosa os pilares da **Programação Orientada a Objetos (POO)** e criar uma arquitetura de código robusta, modular e resiliente a falhas.
+O **MyContacts** é uma aplicação desktop com interface gráfica (**JavaFX**) e persistência de dados em banco relacional (**SQLite**), projetada para o gerenciamento dinâmico de uma agenda de contatos. O objetivo do sistema é aplicar de forma rigorosa os pilares da **Programação Orientada a Objetos (POO)**, padrões de arquitetura **MVC/DAO**, validação de dados e **testes automatizados**.
 
 ### 🚀 Funcionalidades Principais
-* **CRUD de Contatos:** Inserção, listagem abrangente, busca textual e remoção de registros de contatos.
-* **Polimorfismo e Herança:** Cadastro inteligente capaz de diferenciar contatos convencionais de contatos comerciais (incluindo o atributo corporativo `empresa`).
-* **Validação por Expressões Regulares (Regex):** Motor utilitário para checagem semântica de e-mails, garantindo integridade dos dados inseridos antes da instanciação do objeto.
-* **Tratamento de Exceções Customizado:** Robustez contra erros de entrada no console (`InputMismatchException`) e tratamento automatizado para regras de negócio através de exceções personalizadas.
+- **Interface Gráfica (JavaFX + FXML):** Tela principal com listagem e gerenciamento de contatos, além de formulário dedicado para criação e edição.
+- **CRUD Completo com SQLite:** Inserção, listagem, atualização e remoção de contatos persistidos em banco de dados local (`agenda.db`) utilizando `PreparedStatement` para maior segurança contra *SQL Injection*.
+- **Polimorfismo e Herança:** Suporte a contatos convencionais e contatos comerciais (incluindo o atributo corporativo `empresa`).
+- **Validação de Dados e E-mail (Regex):** Checagem de campos obrigatórios no próprio modelo (`validar()`) e validação semântica de e-mails com expressões regulares.
+- **Tratamento de Exceções Customizado:** Exceções específicas de domínio (`ContatoException` e `ContatoNaoEncontradoException`) para regras de negócio e buscas.
+- **Testes Automatizados (JUnit 4):** Suíte de testes unitários e de repositório utilizando banco SQLite em memória (`jdbc:sqlite::memory:`).
 
 ---
 
 ## 🗂️ Arquitetura do Sistema e Organização de Pacotes
 
-A aplicação foi estruturada seguindo o padrão de separação de responsabilidades em pacotes isolados, garantindo alta coesão e baixo acoplamento:
+A aplicação segue a separação de responsabilidades nos padrões **MVC** e **DAO**:
 
 ```text
-mycontacts/
-├── app/
-│   └── Main.java       # Interface do Usuário (UI), controle de fluxo e captura de dados.
-├── controller/
-│   └── Agenda.java     # Camada de controle. Gerencia o ArrayList e regras de negócio da agenda.
-├── model/
-│   ├── Contato.java    # Classe base (Superclasse) com atributos encapsulados.
-│   └── ContatoComercial.java # Subclasse especializada que estende a classe Contato.
-├── exceptions/
-│   └── ContatoNaoEncontradoException.java # Exceção customizada (Checked) para erros de busca.
-└── utils/
-    └── ValidadorEmail.java # Utilitário estático com motor de Pattern Matching para e-mails.
+MyContacts/
+├── src/
+│   ├── app/
+│   │   ├── Launcher.java          # Ponto de entrada alternativo para execução JavaFX.
+│   │   ├── MainApplication.java   # Inicialização da aplicação JavaFX e banco de dados.
+│   │   └── Main.java              # Versão de execução via console.
+│   ├── controller/
+│   │   ├── Agenda.java            # Regras de negócio e manipulação em memória (genérica).
+│   │   ├── ContatoController.java # Controlador da tela principal.
+│   │   └── ContatoFormController.java # Controlador do formulário de contato.
+│   ├── database/
+│   │   ├── DatabaseInitializer.java # Criação/inicialização das tabelas SQLite.
+│   │   └── Conexao.java           # Gerenciamento de conexão JDBC com SQLite.
+│   ├── exceptions/
+│   │   ├── ContatoException.java  # Exceção customizada para validações e regras de negócio.
+│   │   └── ContatoNaoEncontradoException.java # Exceção para erros de busca.
+│   ├── model/
+│   │   ├── Contato.java           # Classe base com id, nome, telefone, email e validar().
+│   │   └── ContatoComercial.java  # Subclasse com o atributo empresa e validação sobrescrita.
+│   ├── repository/
+│   │   └── ContatoRepository.java # Camada DAO com operações CRUD via PreparedStatement.
+│   ├── utils/
+│   │   └── ValidadorEmail.java    # Utilitário estático com Regex para validação de e-mails.
+│   └── view/
+│       ├── Principal.fxml         # Layout da tela principal.
+│       └── ContatoForm.fxml       # Layout do formulário de cadastro/edição.
+└── test/
+    ├── model/
+    │   └── ContatoTest.java       # Testes unitários dos modelos e validações.
+    └── repository/
+        └── ContatoRepositoryTest.java # Testes de integração com SQLite em memória.
 
 ```
 
@@ -44,10 +68,11 @@ mycontacts/
 
 ## 🛠️ Conceitos de Programação Aplicados
 
-* **Encapsulamento:** Restrição do acesso direto aos dados dos objetos através de atributos privados (`private`) expostos unicamente via métodos acessores (`getters` e `setters`).
-* **Herança:** Extensão de tipos permitindo reutilização de código de forma hierárquica (`ContatoComercial extends Contato`).
-* **Polimorfismo:** Sobrescrita de métodos herdados (`@Override`), permitindo que a lista genérica imprima comportamentos diferentes ao invocar o método `toString()`.
-* **Java Collections Framework:** Uso de estruturas dinâmicas parametrizadas (`ArrayList<Contato>`) para manipulação de coleções de objetos.
+* **Encapsulamento:** Atributos privados (`private`) expostos apenas via `getters` e `setters`.
+* **Herança e Polimorfismo:** `ContatoComercial extends Contato`, com sobrescrita de métodos (`@Override`) em `validar()` e `toString()`.
+* **Generics:** Uso de estrutura genérica `Agenda<T extends Contato>` para manipulação tipada de contatos.
+* **Persistência com JDBC/SQLite:** Mapeamento entre objetos Java e registros relacionais com `PreparedStatement`.
+* **Qualidade de Software:** Testes automatizados com **JUnit 4** e isolamento de dados usando banco em memória.
 
 ---
 
@@ -55,21 +80,28 @@ mycontacts/
 
 ### Pré-requisitos
 
-* Java Development Kit (JDK) 11 ou superior instalado.
-* Git instalado para versionamento.
-
-### Execução via Terminal:
-
-1. Clone o repositório ou navegue até a pasta do projeto.
-2. Compile os códigos-fonte da aplicação:
-```bash
-javac -d bin src/model/*.java src/exceptions/*.java src/utils/*.java src/controller/*.java src/app/Main.java
-
-```
+* **JDK** compatível (ex.: Java 21 / 25).
+* **JavaFX SDK** correspondente ao seu sistema operacional (Windows/Linux/macOS).
+* Bibliotecas no *Build Path* / *Classpath*:
+* `sqlite-jdbc`
+* `junit-4.13.2` e `hamcrest-core-1.3` (para os testes)
 
 
-3. Execute o programa através da classe principal:
-```bash
-java -cp bin app.Main
 
-```
+### Execução no Eclipse
+
+1. Importe o projeto **MyContacts** no Eclipse.
+2. Em **Properties > Java Build Path > Libraries**, configure os JARs do **JavaFX SDK** (`lib/`), do **SQLite JDBC** e do **JUnit 4**.
+3. Em **Run > Run Configurations...**, selecione `app.Launcher` e adicione nos **VM arguments** (ajustando o caminho para a sua pasta do JavaFX SDK):
+```text
+--module-path "CAMINHO_PARA/javafx-sdk/lib" --add-modules javafx.controls,javafx.fxml -Dprism.order=sw --enable-native-access=ALL-UNNAMED
+
+
+
+
+4. Execute `app.Launcher` como **Java Application**.
+
+### Execução dos Testes (JUnit 4)
+
+1. No **Package Explorer**, clique com o botão direito na pasta `test/`.
+2. Selecione **Run As > JUnit Test**.

@@ -1,11 +1,28 @@
 package model;
 
+import exceptions.ContatoException;
+
 public class ContatoComercial extends Contato {
+
     private String empresa;
-    
-    public ContatoComercial(String nome, String telefone, String email, String empresa){
+
+    public ContatoComercial(int id, String nome, String telefone, String email, String empresa) {
+        super(id, nome, telefone, email);
+        this.empresa = empresa;
+    }
+
+    public ContatoComercial(String nome, String telefone, String email, String empresa) {
         super(nome, telefone, email);
         this.empresa = empresa;
+    }
+
+    @Override
+    public void validar() throws ContatoException {
+        super.validar();
+
+        if (empresa == null || empresa.trim().isEmpty()) {
+            throw new ContatoException("O nome da empresa é obrigatório para contatos comerciais.");
+        }
     }
 
     public String getEmpresa() {
@@ -15,10 +32,9 @@ public class ContatoComercial extends Contato {
     public void setEmpresa(String empresa) {
         this.empresa = empresa;
     }
-    
+
     @Override
-    public String toString(){
-        return super.toString() + "| Empresa: " + empresa;
-        
+    public String toString() {
+        return super.toString() + "\nEmpresa: " + empresa;
     }
 }
