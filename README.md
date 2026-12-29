@@ -93,7 +93,6 @@ MyContacts/
 1. Importe o projeto **MyContacts** no Eclipse.
 2. Em **Properties > Java Build Path > Libraries**, configure os JARs do **JavaFX SDK** (`lib/`), do **SQLite JDBC** e do **JUnit 4**.
 3. Em **Run > Run Configurations...**, selecione `app.Launcher` e adicione nos **VM arguments** (ajustando o caminho para a sua pasta do JavaFX SDK):
-```text
 --module-path "CAMINHO_PARA/javafx-sdk/lib" --add-modules javafx.controls,javafx.fxml -Dprism.order=sw --enable-native-access=ALL-UNNAMED
 
 
